@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#9D3D26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>خزانتي — منسّق الملابس الذكي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#9D3D26',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#BD553B',
+            'light-on-primary-container': '#FFFBFF',
+            'light-secondary': '#3A6758',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#BCEDDA',
+            'light-on-secondary-container': '#406D5E',
+            'light-tertiary': '#006763',
+            'light-on-tertiary': '#FFFFFF',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FCF9F4',
+            'light-on-background': '#1C1C19',
+            'light-surface': '#FCF9F4',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F6F3EE',
+            'light-surface-container': '#F0EDE9',
+            'light-surface-container-high': '#EBE8E3',
+            'light-on-surface': '#1C1C19',
+            'light-surface-variant': '#FADCD5',
+            'light-on-surface-variant': '#56423D',
+            'light-outline': '#8A726C',
+            'light-outline-variant': '#DDC0BA',
+          },
+          borderRadius: {
+            'xs': '4px',
+            'sm': '6px',
+            'md': '8px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'display': ['"Changa"', 'sans-serif'],
+            'headline': ['"Changa"', 'sans-serif'],
+            'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg-mobile': ['28px', { lineHeight: '36px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes outfitShuffle {
+      0% { opacity: 0.4; transform: scale(0.96) translateY(6px); }
+      60% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(210px); opacity: 0.9; }
+      100% { transform: translateY(0); opacity: 0.9; }
+    }
+    .animate-view-enter { animation: viewEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .animate-shuffle { animation: outfitShuffle 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .scan-line { animation: scanSweep 1.5s ease-in-out infinite; }
+    .drawer-panel { transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out; }
+    .drawer-panel.is-hidden { opacity: 0; transform: translateY(100%); pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-view-enter, .animate-shuffle, .scan-line, .drawer-panel { animation: none !important; transition: none !important; }
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192x192.png">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div id="app-shell" class="min-h-screen w-full max-w-[420px] mx-auto flex flex-col bg-light-surface relative overflow-x-hidden shadow-sm border-x border-light-outline-variant/40">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-xs">
+          <span class="material-symbols-outlined text-[20px]">checkroom</span>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-md text-light-on-surface leading-tight">خزانتي</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">منسّقك الشخصي</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="weather-toggle-btn" type="button" title="تغيير حالة الطقس" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container tabular-nums active:scale-95 transition-transform">
+          <span id="weather-icon" class="material-symbols-outlined text-[16px]">wb_sunny</span>
+          <span id="weather-text" class="font-label text-label-sm">24° معتدل</span>
+        </button>
+        <button type="button" data-go-view="add" aria-label="إضافة قطعة جديدة" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[20px]">add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: AI OUTFIT STYLER -->
+    <main id="view-styler" class="app-view animate-view-enter flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-xl">
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">إطلالتك جاهزة لليوم</h1>
+          <span id="match-badge" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-variant text-light-on-surface-variant tabular-nums shrink-0 font-semibold">تناسق 96%</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="اختر المناسبة">
+          <button type="button" data-occasion="casual" aria-pressed="true" class="occasion-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary text-light-on-secondary border border-transparent transition-colors">
+            <span class="font-label text-label-sm">كاجوال يومي</span>
+          </button>
+          <button type="button" data-occasion="work" aria-pressed="false" class="occasion-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">عمل واجتماعات</span>
+          </button>
+          <button type="button" data-occasion="evening" aria-pressed="false" class="occasion-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">سهرة مسائية</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Hero Lookbook -->
+      <section>
+        <article id="hero-lookbook" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col shadow-xs">
+          <div class="relative w-full h-56 bg-light-surface-container-low overflow-hidden">
+            <img id="hero-outfit-img" src="" alt="تنسيق إطلالة" class="w-full h-full object-cover">
+            <button id="save-look-btn" type="button" aria-label="حفظ الإطلالة في المفضلة" class="absolute top-3 left-3 inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant hover:border-light-primary active:scale-90 transition-all shadow-sm">
+              <span id="save-look-icon" class="material-symbols-outlined text-[20px]">bookmark</span>
+            </button>
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <h2 id="hero-outfit-title" class="font-title text-title-md text-light-on-surface">أناقة الكتان والزيتوني</h2>
+            <p id="hero-outfit-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">ألوان ترابية دافئة تناسب أجواء الربيع والخروج النهاري.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Outfit Pieces (3 Slots) -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface">قطع الإطلالة (3)</h2>
+          <button type="button" data-go-view="wardrobe" class="font-label text-label-sm text-light-primary hover:underline inline-flex items-center gap-gutter-xs">
+            <span>عرض الخزانة</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          </button>
+        </div>
+
+        <div id="pieces-grid" class="grid grid-cols-3 gap-gutter-sm items-stretch">
+          <!-- Top Slot -->
+          <div class="piece-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex flex-col justify-between gap-gutter-sm">
+            <div class="w-full h-24 rounded-sm bg-light-surface-container-low overflow-hidden">
+              <img id="piece-top-img" src="" alt="قطعة علوية" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">العلوي</span>
+              <span id="piece-top-name" class="font-label text-label-sm text-light-on-surface line-clamp-1 font-semibold">جاكيت كتان بيج</span>
+            </div>
+            <button type="button" data-swap="top" class="swap-btn w-full py-1.5 px-2 rounded-xs bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container border border-light-outline-variant inline-flex items-center justify-center gap-1 active:scale-95 transition-all">
+              <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+              <span class="font-label text-label-sm">تبديل</span>
+            </button>
+          </div>
+
+          <!-- Bottom Slot -->
+          <div class="piece-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex flex-col justify-between gap-gutter-sm">
+            <div class="w-full h-24 rounded-sm bg-light-surface-container-low overflow-hidden">
+              <img id="piece-bottom-img" src="" alt="قطعة سفلية" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">السفلي</span>
+              <span id="piece-bottom-name" class="font-label text-label-sm text-light-on-surface line-clamp-1 font-semibold">بنطال زيتوني</span>
+            </div>
+            <button type="button" data-swap="bottom" class="swap-btn w-full py-1.5 px-2 rounded-xs bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container border border-light-outline-variant inline-flex items-center justify-center gap-1 active:scale-95 transition-all">
+              <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+              <span class="font-label text-label-sm">تبديل</span>
+            </button>
+          </div>
+
+          <!-- Shoes Slot -->
+          <div class="piece-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex flex-col justify-between gap-gutter-sm">
+            <div class="w-full h-24 rounded-sm bg-light-surface-container-low overflow-hidden">
+              <img id="piece-shoes-img" src="" alt="الحذاء" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">الحذاء</span>
+              <span id="piece-shoes-name" class="font-label text-label-sm text-light-on-surface line-clamp-1 font-semibold">لوفر جلدي بني</span>
+            </div>
+            <button type="button" data-swap="shoes" class="swap-btn w-full py-1.5 px-2 rounded-xs bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container border border-light-outline-variant inline-flex items-center justify-center gap-1 active:scale-95 transition-all">
+              <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+              <span class="font-label text-label-sm">تبديل</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coordinated Accessories -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-light-on-surface">الإكسسوارات المتناسقة</h2>
+          <span class="font-label text-label-sm text-light-on-surface-variant">اضغط للتفعيل أو التبديل</span>
+        </div>
+        <div id="accessories-strip" class="grid grid-cols-4 gap-gutter-sm items-stretch"></div>
+      </section>
+
+      <!-- Primary Shuffle Action -->
+      <section class="flex flex-col gap-gutter-sm">
+        <button id="shuffle-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md bg-light-primary text-light-on-primary rounded-sm shadow-sm hover:bg-light-primary-container active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+          <span class="font-label text-label-lg">نسّق إطلالة جديدة من خزانتي</span>
+        </button>
+        <p id="toast-msg" role="status" class="hidden text-center font-label text-label-sm text-light-secondary font-semibold"></p>
+      </section>
+    </main>
+
+    <!-- VIEW 2: DIGITAL WARDROBE -->
+    <main id="view-wardrobe" class="app-view hidden animate-view-enter flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-display-lg-mobile text-light-on-surface">خزانة ملابسي</h1>
+          <span id="wardrobe-count" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">0 قطعة</span>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="sr-only">ابحث في خزانتك</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute right-3 pointer-events-none">search</span>
+            <input id="wardrobe-search" type="search" placeholder="ابحث عن جاكيت، ساعة، خاتم، حذاء..." class="w-full pr-10 pl-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+        </label>
+      </section>
+
+      <section>
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="تصفية الملابس">
+          <button type="button" data-cat="all" aria-pressed="true" class="cat-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary text-light-on-secondary border border-transparent transition-colors">
+            <span class="font-label text-label-sm">الكل</span>
+          </button>
+          <button type="button" data-cat="tops" aria-pressed="false" class="cat-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">علوي</span>
+          </button>
+          <button type="button" data-cat="bottoms" aria-pressed="false" class="cat-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">سفلي</span>
+          </button>
+          <button type="button" data-cat="shoes" aria-pressed="false" class="cat-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">أحذية وحقائب</span>
+          </button>
+          <button type="button" data-cat="accessories" aria-pressed="false" class="cat-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+            <span class="font-label text-label-sm">إكسسوارات ومجوهرات</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <div id="wardrobe-grid" class="grid grid-cols-2 gap-gutter-md items-stretch"></div>
+        <div id="wardrobe-empty" class="hidden py-12 text-center flex flex-col items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[40px] text-light-outline">checkroom</span>
+          <p class="font-body text-body-md text-light-on-surface-variant">لا توجد قطع مطابقة لبحثك حالياً.</p>
+          <button type="button" data-go-view="add" class="mt-2 px-gutter-lg py-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm">أضف قطعة جديدة</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: WEEKLY PLANNER -->
+    <main id="view-planner" class="app-view hidden animate-view-enter flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-xl">
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-display-lg-mobile text-light-on-surface">جدول الأسبوع</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">7 أيام منسّقة</span>
+        </div>
+
+        <div id="days-strip" class="grid grid-cols-7 gap-1" role="tablist" aria-label="أيام الأسبوع"></div>
+      </section>
+
+      <section>
+        <article id="day-outfit-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col shadow-xs">
+          <div class="relative w-full h-44 bg-light-surface-container-low overflow-hidden">
+            <img id="day-hero-img" src="" alt="إطلالة اليوم المجدولة" class="w-full h-full object-cover">
+            <span id="day-occasion-badge" class="font-label text-label-sm absolute top-3 right-3 px-gutter-md py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary shadow-xs">كاجوال يومي</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="day-title" class="font-title text-title-md text-light-on-surface">السبت — أناقة الكتان والزيتوني</h2>
+              <p id="day-desc" class="font-body text-body-md text-light-on-surface-variant">مناسبة للطقس المعتدل 24° والخروج النهاري.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <img id="day-p1" src="" alt="قطعة علوية" class="w-full h-16 rounded-sm object-cover border border-light-outline-variant">
+                <span id="day-p1-name" class="font-label text-[11px] text-light-on-surface-variant truncate text-center"></span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <img id="day-p2" src="" alt="بنطال" class="w-full h-16 rounded-sm object-cover border border-light-outline-variant">
+                <span id="day-p2-name" class="font-label text-[11px] text-light-on-surface-variant truncate text-center"></span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <img id="day-p3" src="" alt="حذاء" class="w-full h-16 rounded-sm object-cover border border-light-outline-variant">
+                <span id="day-p3-name" class="font-label text-[11px] text-light-on-surface-variant truncate text-center"></span>
+              </div>
+            </div>
+
+            <footer class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <button id="auto-fill-day-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm hover:bg-light-primary-container active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                <span class="font-label text-label-lg">اقتراح ذكي</span>
+              </button>
+              <button id="edit-day-in-styler-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm hover:border-light-primary transition-colors">
+                <span class="font-label text-label-lg">فتح بالمنسّق</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="saved-looks-header" class="font-headline text-headline-md text-light-on-surface">الإطلالات المحفوظة</h2>
+          <span id="schedule-toast" role="status" class="hidden font-label text-label-sm text-light-secondary font-semibold"></span>
+        </div>
+
+        <div id="saved-looks-grid" class="grid grid-cols-2 gap-gutter-md items-stretch"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 4: ADD CLOTHING ITEM -->
+    <main id="view-add" class="app-view hidden animate-view-enter flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-xl">
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-display-lg-mobile text-light-on-surface">إضافة قطعة جديدة</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">التقط صورة أو اخترها من هاتفك، وسيتم ضغطها وحفظها تلقائياً في خزانتك الدائمة.</p>
+      </section>
+
+      <section class="flex flex-col gap-gutter-md">
+        <input id="gallery-file-input" type="file" accept="image/*" class="sr-only">
+        <input id="camera-file-input" type="file" accept="image/*" capture="environment" class="sr-only">
+
+        <label for="gallery-file-input" class="relative w-full h-56 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden cursor-pointer block shadow-xs">
+          <img id="preview-img" src="" alt="معاينة قطعة الملابس" class="w-full h-full object-cover">
+          <div id="scan-overlay" class="hidden absolute inset-0 bg-light-on-surface/20 pointer-events-none">
+            <div class="scan-line w-full h-1 bg-light-primary shadow-md"></div>
+          </div>
+          <span class="absolute bottom-3 left-3 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest/95 text-light-on-surface border border-light-outline-variant shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">photo_library</span>
+            <span class="font-label text-label-sm">اضغط لتغيير الصورة</span>
+          </span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="open-gallery-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm hover:border-light-primary active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[18px] text-light-primary">photo_library</span>
+            <span class="font-label text-label-lg">معرض الهاتف</span>
+          </button>
+          <button id="open-camera-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm hover:border-light-primary active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary">photo_camera</span>
+            <span class="font-label text-label-lg">الكاميرا</span>
+          </button>
+        </div>
+
+        <button id="ai-analyze-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm hover:border-light-primary active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[18px] text-light-primary">document_scanner</span>
+          <span id="ai-analyze-label" class="font-label text-label-lg">تحليل القطعة بالذكاء الاصطناعي</span>
+        </button>
+      </section>
+
+      <form id="add-item-form" class="flex flex-col gap-gutter-lg">
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="font-label text-label-sm text-light-on-surface">اسم القطعة</span>
+          <input id="item-name-input" type="text" required placeholder="مثال: قميص كتان أبيض" class="w-full px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="font-label text-label-sm text-light-on-surface">الموسم المناسب</span>
+          <select id="item-season-input" class="w-full px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <option value="كل المواسم">كل المواسم</option>
+            <option value="صيف وربيع">صيف وربيع</option>
+            <option value="خريف وشتاء">خريف وشتاء</option>
+            <option value="عمل ومناسبات">عمل ومناسبات</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface">التصنيف</span>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" data-cat-pick="tops" class="pick-cat px-gutter-lg py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm transition-colors">علوي</button>
+            <button type="button" data-cat-pick="bottoms" class="pick-cat px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm transition-colors">سفلي</button>
+            <button type="button" data-cat-pick="shoes" class="pick-cat px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm transition-colors">أحذية وحقائب</button>
+            <button type="button" data-cat-pick="accessories" class="pick-cat px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm transition-colors">إكسسوارات ومجوهرات</button>
+          </div>
+        </div>
+
+        <button id="submit-item-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md bg-light-primary text-light-on-primary rounded-sm shadow-sm hover:bg-light-primary-container active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+          <span class="font-label text-label-lg">حفظ في خزانتي</span>
+        </button>
+      </form>
+    </main>
+
+    <!-- Garment Detail Bottom Sheet -->
+    <div id="detail-sheet-backdrop" class="hidden fixed inset-0 bg-black/40 z-40 transition-opacity"></div>
+    <div id="detail-sheet" class="drawer-panel is-hidden fixed inset-x-0 bottom-0 max-w-[420px] mx-auto z-50 bg-light-surface-container-lowest border-t border-light-outline-variant rounded-t-xl p-gutter-xl shadow-2xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="sheet-title" class="font-headline text-headline-md text-light-on-surface">تفاصيل القطعة</h3>
+        <button id="close-sheet" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <img id="sheet-img" src="" alt="" class="w-20 h-20 rounded-md object-cover border border-light-outline-variant bg-light-surface-container-low">
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="sheet-cat-badge" class="w-fit px-2 py-0.5 rounded-xs bg-light-secondary-container text-light-on-secondary-container font-label text-[11px]"></span>
+          <span id="sheet-season" class="font-body text-body-md text-light-on-surface-variant"></span>
+          <span id="sheet-wears" class="font-label text-label-sm text-light-secondary tabular-nums"></span>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-gutter-sm pt-2">
+        <button id="style-with-item-btn" type="button" class="col-span-2 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg active:scale-95 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+          <span>نسّق بها الآن</span>
+        </button>
+        <button id="delete-item-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md bg-light-error-container text-light-on-error-container rounded-sm font-label text-label-lg active:scale-95 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">delete</span>
+          <span>حذف</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Persistent Floating Capsule Bottom Navigation -->
+    <nav aria-label="التنقل الرئيسي" class="fixed bottom-4 left-0 right-0 max-w-[388px] mx-auto z-30 px-2">
+      <div class="bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant rounded-full p-1.5 shadow-lg grid grid-cols-4 gap-1">
+        <button type="button" data-go-view="styler" aria-current="page" class="nav-tab flex items-center justify-center gap-1 py-2.5 px-2 rounded-full bg-light-primary text-light-on-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+          <span class="font-label text-label-sm">المنسّق</span>
+        </button>
+        <button type="button" data-go-view="wardrobe" class="nav-tab flex items-center justify-center gap-1 py-2.5 px-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">checkroom</span>
+          <span class="font-label text-label-sm">خزانتي</span>
+        </button>
+        <button type="button" data-go-view="planner" class="nav-tab flex items-center justify-center gap-1 py-2.5 px-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+          <span class="font-label text-label-sm">التقويم</span>
+        </button>
+        <button type="button" data-go-view="add" class="nav-tab flex items-center justify-center gap-1 py-2.5 px-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">add_a_photo</span>
+          <span class="font-label text-label-sm">إضافة</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'khizanati_app_state_v1';
+
+      // Default Verified Images & Initial Wardrobe Data
+      const DEFAULT_IMAGES = {
+        heroCasual: 'https://lh3.googleusercontent.com/aida/ALJJyrDTZ4bJjCW7ZNBSXeBSPElqfOWoZd2kV0SuxhZyiMzdVtnMIIg-zvchqbqlsHvQ7_q1y6TcqUQnbVPnR7qCtoLlafVxNKcOjyKzS1cyM6J1GwV05Mn-p-tFt6i43PsHzXkJCaFoMvlLNkOUN4IirV-Sg_giX83bk0Ik5VDiqvrGX0ShT5Q2DbRE8S1HqsW5Ii2kwLtdXMd-O9-ow--ay2_uGI0ChbELEhp9TJo1_FzsJCtq3uNB4jKuctvVIhk',
+        heroWork: 'https://lh3.googleusercontent.com/aida/ALJJyrDVL6kgZAN0ni0tM959f1pXT0X7r7mTKS93NP8PPe9MISMeb788tApk3ctEeO6AkuZugABMQPc21mkMmeutQEQyoNMCL9KO52PDMzuFmHCyMPirrIGrSGuHU1jWeNQSTwvXqdTqUJ37Z7l5TPaVTZuUAySIz3CTLdMnc6kpLjJQ7ob1Z0S_Ek6cBqN1BOIGzHG3yzG_8D4w-Qdk66vYJNta7OtT3Resoj-gKSQsKLUHodT7-ej8Ez-YwJ-6twxIxhHv',
+        linenJacket: 'https://lh3.googleusercontent.com/aida/ALJJyrCzhbFL4XU3qwx9cLaP8Sg-3N-ucKvPO7sTAk-hN1kCL-yjTmBCqrRDcnF5ofc2ebe4V4wEHYsl_yJvwP0yqJ3s27PGpzfo1i79WLOQI7dT4DRofnWlrfOtYBh9PgUb088c7m_AIwL-4hpI_ETBBVb0ezgs2iQMwyQEyY3985ouI7fTyPHa78uqU5zxbUMykxtrxVULcJDeeKXUU8bBiIEkUU1FRsGonV2qDl3S8JYcqJZ-enJRw84QKArhag',
+        terracottaKnit: 'https://lh3.googleusercontent.com/aida/ALJJyrDSIboNc0gq112bC2ELorqWAD_mcgkjdcDdIcrrz6litY2_f3LMJNj_Jkmvma0TLUZZGENsedHr3PRp825eZqnebxManxdpaRdrQK_bbD1HdgxCzm2K-lNCLDed6i-ZvwLpuDwjyt_KX2s9wVwf-F91Dvfw5MPPvJVnPgIsS67vroEGz7mDyGGsTEG0rQ2h9KjvpW1ZJ6RJLexMsNywJe-FDpggMFVcPOdOHJLeY2ibVyZmQKXj9BAqfeWYHxTv',
+        whiteTee: 'https://lh3.googleusercontent.com/aida/ALJJyrAR1QQJx8MkNY9gRqfGVooQlr3RnAimXCzGy2-7b4vVT0F_5NNdS0x3iT9v2bLoW8CioK_U4AsMVZeXE2dENMtpAxxFQaI2Vhn_EIJegdum3oIaY4wJYoKiYeDngAwnqV3uhrESWBVuTzpOQf2SlP0dm7JSkzd-Ko1VpA33Pik1pIUboPsXES7OOyoikKtL2v6lhwer7ejG11FIcyv6D_CindtpKXcgHbXpbCgRPGgcOh0x08IKeJ29NQ',
+        charcoalBlazer: 'https://lh3.googleusercontent.com/aida/ALJJyrBzjk-kyLurzH1dAAi5arqzceI-l8BLbOTQlXsCdLorijPVIkGBAcR-GDEI5Rbx3fPiqETlLcKn0E8HxlqCnLHTvhoEwurfTJGESHhKe5VmuLc2I9rXt0IcH9CemRfzf2NkRh-ilv-qT05vbwOPd0K0L1d04BMXlSrY06wDsaKvcZo6GRRz-xHiTp3CeMCW6LSdBwFcece1XOFChqJ_QnBNF5YmV_Eem_pPIK3SE9yYOrmnymaDI3aBb_E8GBIGbQ',
+        oliveChinos: 'https://lh3.googleusercontent.com/aida/ALJJyrB3gjzAxadDq_d50lnAo4fKkc0iDqrWqkYdR4gj2zThtgwMW_PEhL0AHRdgPtmCymR3ickydSj2j0YpU0dG9rYQ91Ao4sdzRLDEC1Pynad7ru9PdxbSxPZUehxOOCIIhz-dSd65lJs4xwCg5AbIXegEPIU5T6IYuGYOXLrkxsHjdDkSynBI2nPyEN2PbJn8_RKqkUlHrC0BkI1n2cpngcTBYxV4j2RN3jmNckarv23pe0AZnKEcFJYz3QYk',
+        indigoJeans: 'https://lh3.googleusercontent.com/aida/ALJJyrCJIywSrqjBrT0i_Xs7JasFwG4i4BAZ8VTQ52WWNSZCb3D-zs-2yYTOZZx96aiB1nJEmoRnO1w4fYVNxOW3eIVJXY0Js7LiDZ9A5srwkciMuK7qXYkCw0YosUKcI5vvgXKuQKqrEsPyv8SYIjVUpdxL3CUQZMtxELHBhKV1WNFMWghkd-kIP6EvJuFNV13rzeZhd3Jv8MAhsWr8GkbU6J4mAIA41lnx9Ji_KcXYNHujs9F4wJXYwFoeH99O',
+        leatherLoafers: 'https://lh3.googleusercontent.com/aida/ALJJyrAMvVc6r3DXiCvAxuF9w33ochVGs5NcmXAOF06Kd2LL8mg1Y_R9TEc2_l-SSQLIXebmWAnqkGORYo7KUhTiJ65d9FFRCZ4NUhzn44zQgcn2tQyQZm1xHGbXfv3r8hfx2GziF0edHz70Vz1DkqhLD90ksUHN4q3Fkvb3Tl2sq8Fpfk4xcUL4Vlu3WRLCfyTmntR7mnF5ujWBn9D9o3WdwNbyaRhlVOyk3dBvk0571h9HBTnBvxj8drNxsqPVWs-Qsg',
+        whiteSneakers: 'https://lh3.googleusercontent.com/aida/ALJJyrDQzF7yEYHBRjkXo89zavYmcvBW1Rt0gkHVi6tqStzNY3mZPNXiV1xhHBI0vUter3Mj3yBfy_Rd4b6DtxjGShZccBgnEmjNR9lKV2bZjp_3DOhl9i7j7NoMTbZ6Go1IHcxtkE1jDTezHKHPhRCPM6L4TsXdm6HauIpICNzPYTrtCsCe9j3cbGlkyvEcxZeRF0Yl8mjhIdzyRXi51WN6SYmLNcU9lc24Qr9qYF34ZQhYzC8I813HhfgH2_5nq3k',
+        leatherTote: 'https://lh3.googleusercontent.com/aida/ALJJyrAAtXffvtSq0WDVWCoy2rEz9qwnHWupjjWtJX2lMn7h9kVBqRDF3thnm9sN7ODekKOWXGV1ZeB5w9EWRUBanljPiuf_DxwAkJ4qlF7JQc6dRgbZm32p-OCEEdlY5eVMBNeO-uryCi7-8Fm1vMCwbEDdyHd-fXFka9XRe0UeP2UjjYXin2WhCqwN4t1VrkwWFIyYQqI_qmCnuHZFHpr0vGnplR8wdmwrEsud1XhEsS28xnDwc-8bHfeZguoRrg',
+        watch: 'https://lh3.googleusercontent.com/aida/ALJJyrDvrgs0y4CLoh6IECXHCYoS0Wx9ZMmS1oHa2FcVlbmjGaaFiZVy4f7z8GW3W3tzAI77FwesBWPkbG2VM4EipWoLckICjo3pn8ZISbgINIWMsFldxMoP9JTEKVeXhyyPNzGDY9OKlhK28lIiKbgKqpx5q1iNRcVXN3dPAq1c7IC-IYrS66pWD_8XUvIlEUzz2rtZ3WaQjHlYjHEo5lrVzw3iIF4SjHzqy_Fe9e_zLG2_5Ir5oQ',
+        ring: 'https://lh3.googleusercontent.com/aida/ALJJyrAfy51aOhPcV_vA3J9IuIH-z7jkacgwKb1ddK6fb_wKTuSN-fzKFJ6Fh6hixl9h7u81bkC8_T-hH76a3q12ffhyRgl_L9OM-Q6aTG0oK222Yn_rnIbXzKc6peymEfidDUsmlgnPZcg13i8e7q4oot_10bdWw64nIV3jZm9MS8IvgXF0rACKARyS9De28rK3xWSTDUySOPjXLdrxJzClhpyc9GsID-hijRjZHIU9Je-QRVPJ',
+        bracelet: 'https://lh3.googleusercontent.com/aida/ALJJyrD_MwWGzoSnw-JN0zOJbd1GpCFHgpgbxjXO7RkKg_L2r61HCY5PPPOF98sL5Yfx7hTIXmalenPofP6RZFsBjsZpnnRGPgNgHIHkU5rbQmcNf0kn3OVxL10Xom6oHyR4U8AqOUoPWdY_JmaCv00A6RptbEKGrP-hXj3vuq4M5qqM2ajL1xQFHdleAELv4A1gila-7Et6r1kV8lwhfXuOG5tVvxcPfTY1s-T-fj5lu3ddS5GxnPs7yw',
+        sunglasses: 'https://lh3.googleusercontent.com/aida/ALJJyrDQKxSh9daHV0BC4cXIt_dDRjJpIeGaJSIEVbsrl-03ZRhoZZ82haIZskvc9vABxwKA4LmC7qI2ZoNemK8W15pR4KV8Qg3_0XpSklH2wrSxlZNCn83QF_0GoND8cESz3GSrqBS-U-5u8Q9ACjn0VI6MpCeNCqPcL1Kh0ZbpCJtdMzGNnMHPQ65zY0tOgxS8JGMIIgiiCgE5QNWiz1Wpq_qNnd2CNqJRUrTstc6hZNcaEAF3e6JCsEsQIA',
+        belt: 'https://lh3.googleusercontent.com/aida/ALJJyrAsfkcMCUYVetc60PJcHLgSIp7pQgXHNE0MupnYZbQ1G7-0njbwt_sm_8F6wMRqvQiScg67DImM13p7PH5kznF_OXiS3xTEy-EtMbpqMl91_cMUEwVBR040geHvR1Nk2jEwlrYtIDdGX5LQZWw4jLAsaufao-7UcV5WT1CtjSDc7bEMHF3j32mjtbQ6FizLi-DRucSZQmfXfpwsBLoNFgAcXzSzzjxBXXbiVhYIMf4fp0uc'
+      };
+
+      const INITIAL_WARDROBE = [
+        { id: 'w1', cat: 'tops', name: 'جاكيت كتان بيج', season: 'ربيع وخريف', wears: 6, img: DEFAULT_IMAGES.linenJacket },
+        { id: 'w2', cat: 'tops', name: 'كنزة تراكوتا', season: 'خريف وشتاء', wears: 4, img: DEFAULT_IMAGES.terracottaKnit },
+        { id: 'w3', cat: 'tops', name: 'تيشيرت قطني أبيض', season: 'كل المواسم', wears: 14, img: DEFAULT_IMAGES.whiteTee },
+        { id: 'w4', cat: 'tops', name: 'بليزر صوف فحمي', season: 'عمل ومناسبات', wears: 5, img: DEFAULT_IMAGES.charcoalBlazer },
+        { id: 'w5', cat: 'bottoms', name: 'بنطال زيتوني', season: 'كل المواسم', wears: 9, img: DEFAULT_IMAGES.oliveChinos },
+        { id: 'w6', cat: 'bottoms', name: 'جينز نيلي مستقيم', season: 'كل المواسم', wears: 12, img: DEFAULT_IMAGES.indigoJeans },
+        { id: 'w7', cat: 'shoes', name: 'لوفر جلدي بني', season: 'عمل ومناسبات', wears: 11, img: DEFAULT_IMAGES.leatherLoafers },
+        { id: 'w8', cat: 'shoes', name: 'سنيكرز جلدي أبيض', season: 'كل المواسم', wears: 8, img: DEFAULT_IMAGES.whiteSneakers },
+        { id: 'w9', cat: 'shoes', name: 'حقيبة جلدية بني', season: 'كل المواسم', wears: 7, img: DEFAULT_IMAGES.leatherTote },
+        { id: 'w10', cat: 'accessories', name: 'ساعة يد جلدية', season: 'كل المواسم', wears: 18, img: DEFAULT_IMAGES.watch },
+        { id: 'w11', cat: 'accessories', name: 'خاتم ذهبي أنيق', season: 'كل المواسم', wears: 15, img: DEFAULT_IMAGES.ring },
+        { id: 'w12', cat: 'accessories', name: 'انسيال جلدي وذهبي', season: 'صيف وربيع', wears: 10, img: DEFAULT_IMAGES.bracelet },
+        { id: 'w13', cat: 'accessories', name: 'نظارة شمسية كلاسيكية', season: 'صيف وربيع', wears: 13, img: DEFAULT_IMAGES.sunglasses },
+        { id: 'w14', cat: 'accessories', name: 'حزام جلدي بني', season: 'كل المواسم', wears: 16, img: DEFAULT_IMAGES.belt }
+      ];
+
+      const OCCASION_PRESETS = {
+        casual: {
+          label: 'كاجوال يومي',
+          title: 'أناقة الكتان والزيتوني',
+          desc: 'ألوان ترابية دافئة تناسب أجواء الربيع والخروج النهاري.',
+          match: 'تناسق 96%',
+          heroImg: DEFAULT_IMAGES.heroCasual,
+          topId: 'w1',
+          bottomId: 'w5',
+          shoesId: 'w7'
+        },
+        work: {
+          label: 'عمل واجتماعات',
+          title: 'إطلالة عمل كلاسيكية',
+          desc: 'بليزر فحمي مع بنطال أنيق تمنحك حضوراً احترافياً.',
+          match: 'تناسق 98%',
+          heroImg: DEFAULT_IMAGES.heroWork,
+          topId: 'w4',
+          bottomId: 'w5',
+          shoesId: 'w7'
+        },
+        evening: {
+          label: 'سهرة مسائية',
+          title: 'تدرّج التراكوتا والدنيم',
+          desc: 'تباين دافئ بين كنزة التراكوتا والدنيم الكلاسيكي للمساء.',
+          match: 'تناسق 94%',
+          heroImg: DEFAULT_IMAGES.heroCasual,
+          topId: 'w2',
+          bottomId: 'w6',
+          shoesId: 'w8'
+        }
+      };
+
+      const WEATHER_MODES = [
+        { temp: '24° معتدل', icon: 'wb_sunny' },
+        { temp: '17° بارد نسبياً', icon: 'air' },
+        { temp: '31° حار ومشمس', icon: 'light_mode' }
+      ];
+
+      const DAYS_META = [
+        { key: 'sat', short: 'سبت', full: 'السبت', temp: '24°' },
+        { key: 'sun', short: 'أحد', full: 'الأحد', temp: '22°' },
+        { key: 'mon', short: 'إثنين', full: 'الإثنين', temp: '25°' },
+        { key: 'tue', short: 'ثلاثاء', full: 'الثلاثاء', temp: '23°' },
+        { key: 'wed', short: 'أربعاء', full: 'الأربعاء', temp: '21°' },
+        { key: 'thu', short: 'خميس', full: 'الخميس', temp: '24°' },
+        { key: 'fri', short: 'جمعة', full: 'الجمعة', temp: '26°' }
+      ];
+
+      // Load or Initialize State
+      let state = {
+        wardrobe: INITIAL_WARDROBE,
+        currentOccasion: 'casual',
+        currentOutfit: {
+          title: OCCASION_PRESETS.casual.title,
+          desc: OCCASION_PRESETS.casual.desc,
+          match: OCCASION_PRESETS.casual.match,
+          heroImg: OCCASION_PRESETS.casual.heroImg,
+          topId: 'w1',
+          bottomId: 'w5',
+          shoesId: 'w7',
+          activeAccIds: ['w10', 'w11', 'w12']
+        },
+        savedLooks: [
+          {
+            id: 'look_work',
+            occasion: 'work',
+            title: 'عمل كلاسيكي',
+            desc: OCCASION_PRESETS.work.desc,
+            heroImg: DEFAULT_IMAGES.heroWork,
+            topId: 'w4',
+            bottomId: 'w5',
+            shoesId: 'w7'
+          },
+          {
+            id: 'look_casual',
+            occasion: 'casual',
+            title: 'كتان وزيتوني',
+            desc: OCCASION_PRESETS.casual.desc,
+            heroImg: DEFAULT_IMAGES.heroCasual,
+            topId: 'w1',
+            bottomId: 'w5',
+            shoesId: 'w7'
+          }
+        ],
+        schedule: {
+          sat: 'look_casual',
+          sun: 'look_work',
+          mon: 'look_work',
+          tue: 'look_casual',
+          wed: 'look_casual',
+          thu: 'look_work',
+          fri: 'look_casual'
+        },
+        weatherIdx: 0
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.wardrobe) && parsed.wardrobe.length > 0) {
+            state = Object.assign(state, parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('LocalStorage read failed, using defaults', e);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('LocalStorage quota exceeded', e);
+        }
+      }
+
+      // Helpers
+      function getItemById(id, fallbackCat) {
+        let item = state.wardrobe.find(x => x.id === id);
+        if (!item && fallbackCat) {
+          item = state.wardrobe.find(x => x.cat === fallbackCat);
+        }
+        return item || state.wardrobe[0] || { id: 'empty', name: 'قطعة غير متوفرة', img: DEFAULT_IMAGES.linenJacket, cat: fallbackCat || 'tops', season: 'كل المواسم', wears: 0 };
+      }
+
+      function animateEl(el, cls) {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function showToast(elId, msg) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // 1. Navigation
+      function switchView(viewName) {
+        document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById('view-' + viewName);
+        if (target) {
+          target.classList.remove('hidden');
+          animateEl(target, 'animate-view-enter');
+        }
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          const active = tab.getAttribute('data-go-view') === viewName;
+          tab.setAttribute('aria-current', active ? 'page' : 'false');
+          tab.classList.toggle('bg-light-primary', active);
+          tab.classList.toggle('text-light-on-primary', active);
+          tab.classList.toggle('text-light-on-surface-variant', !active);
+          const icon = tab.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0";
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-go-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-go-view')));
+      });
+
+      // Weather Toggle
+      function renderWeather() {
+        const w = WEATHER_MODES[state.weatherIdx % WEATHER_MODES.length];
+        document.getElementById('weather-icon').textContent = w.icon;
+        document.getElementById('weather-text').textContent = w.temp;
+      }
+      document.getElementById('weather-toggle-btn').addEventListener('click', () => {
+        state.weatherIdx = (state.weatherIdx + 1) % WEATHER_MODES.length;
+        renderWeather();
+        saveState();
+      });
+
+      // 2. Styler Rendering & Actions
+      function isCurrentOutfitSaved() {
+        const cur = state.currentOutfit;
+        return state.savedLooks.some(l => l.topId === cur.topId && l.bottomId === cur.bottomId && l.shoesId === cur.shoesId);
+      }
+
+      function renderStyler() {
+        const cur = state.currentOutfit;
+        const topItem = getItemById(cur.topId, 'tops');
+        const bottomItem = getItemById(cur.bottomId, 'bottoms');
+        const shoesItem = getItemById(cur.shoesId, 'shoes');
+
+        cur.topId = topItem.id;
+        cur.bottomId = bottomItem.id;
+        cur.shoesId = shoesItem.id;
+
+        document.getElementById('hero-outfit-title').textContent = cur.title;
+        document.getElementById('hero-outfit-desc').textContent = cur.desc;
+        document.getElementById('match-badge').textContent = cur.match;
+        document.getElementById('hero-outfit-img').src = cur.heroImg;
+
+        document.getElementById('piece-top-img').src = topItem.img;
+        document.getElementById('piece-top-name').textContent = topItem.name;
+        document.getElementById('piece-bottom-img').src = bottomItem.img;
+        document.getElementById('piece-bottom-name').textContent = bottomItem.name;
+        document.getElementById('piece-shoes-img').src = shoesItem.img;
+        document.getElementById('piece-shoes-name').textContent = shoesItem.name;
+
+        // Bookmark button state
+        const saved = isCurrentOutfitSaved();
+        const saveBtn = document.getElementById('save-look-btn');
+        const saveIcon = document.getElementById('save-look-icon');
+        saveIcon.style.fontVariationSettings = saved ? "'FILL' 1" : "'FILL' 0";
+        saveBtn.classList.toggle('text-light-primary', saved);
+
+        // Occasion Chips
+        document.querySelectorAll('.occasion-chip').forEach(c => {
+          const isAct = c.getAttribute('data-occasion') === state.currentOccasion;
+          c.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          c.classList.toggle('bg-light-secondary', isAct);
+          c.classList.toggle('text-light-on-secondary', isAct);
+          c.classList.toggle('border-transparent', isAct);
+          c.classList.toggle('bg-light-surface-container-lowest', !isAct);
+          c.classList.toggle('text-light-on-surface', !isAct);
+          c.classList.toggle('border-light-outline-variant', !isAct);
+        });
+
+        // Accessories strip (First 4 accessories from wardrobe)
+        const accStrip = document.getElementById('accessories-strip');
+        accStrip.innerHTML = '';
+        const accItems = state.wardrobe.filter(x => x.cat === 'accessories').slice(0, 4);
+        accItems.forEach(acc => {
+          const active = state.currentOutfit.activeAccIds.includes(acc.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `acc-slot bg-light-surface-container-lowest border ${active ? 'border-light-primary' : 'border-light-outline-variant opacity-65'} rounded-md p-1.5 flex flex-col items-center gap-1 transition-all active:scale-95`;
+          btn.innerHTML = `
+            <img src="${acc.img}" alt="${acc.name}" class="w-full h-14 rounded-xs object-cover">
+            <span class="font-label text-[11px] text-light-on-surface truncate w-full text-center">${acc.name.split(' ')[0]}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (state.currentOutfit.activeAccIds.includes(acc.id)) {
+              state.currentOutfit.activeAccIds = state.currentOutfit.activeAccIds.filter(id => id !== acc.id);
+            } else {
+              state.currentOutfit.activeAccIds.push(acc.id);
+            }
+            saveState();
+            renderStyler();
+          });
+          accStrip.appendChild(btn);
+        });
+      }
+
+      // Occasion Selection
+      document.querySelectorAll('.occasion-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const occ = btn.getAttribute('data-occasion');
+          const preset = OCCASION_PRESETS[occ];
+          if (!preset) return;
+          state.currentOccasion = occ;
+          state.currentOutfit = Object.assign({}, state.currentOutfit, {
+            title: preset.title,
+            desc: preset.desc,
+            match: preset.match,
+            heroImg: preset.heroImg,
+            topId: preset.topId,
+            bottomId: preset.bottomId,
+            shoesId: preset.shoesId
+          });
+          saveState();
+          renderStyler();
+          animateEl(document.getElementById('hero-lookbook'), 'animate-shuffle');
+          animateEl(document.getElementById('pieces-grid'), 'animate-shuffle');
+        });
+      });
+
+      // Individual Piece Swap
+      document.querySelectorAll('.swap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-swap'); // top | bottom | shoes
+          const catMap = { top: 'tops', bottom: 'bottoms', shoes: 'shoes' };
+          const idKeyMap = { top: 'topId', bottom: 'bottomId', shoes: 'shoesId' };
+          const catItems = state.wardrobe.filter(x => x.cat === catMap[slot]);
+          if (catItems.length === 0) return;
+
+          const currentId = state.currentOutfit[idKeyMap[slot]];
+          const idx = catItems.findIndex(x => x.id === currentId);
+          const nextItem = catItems[(idx + 1) % catItems.length];
+
+          state.currentOutfit[idKeyMap[slot]] = nextItem.id;
+          state.currentOutfit.title = 'تنسيق مخصص من خزانتك';
+          state.currentOutfit.match = 'تناسق ' + (Math.floor(Math.random() * 6) + 93) + '%';
+          saveState();
+          renderStyler();
+          animateEl(btn.closest('.piece-card'), 'animate-shuffle');
+        });
+      });
+
+      // Smart Shuffle Across Entire Wardrobe
+      document.getElementById('shuffle-btn').addEventListener('click', () => {
+        const tops = state.wardrobe.filter(x => x.cat === 'tops');
+        const bottoms = state.wardrobe.filter(x => x.cat === 'bottoms');
+        const shoes = state.wardrobe.filter(x => x.cat === 'shoes');
+
+        const pickRandom = (arr, currentId) => {
+          if (arr.length <= 1) return arr[0];
+          const filtered = arr.filter(x => x.id !== currentId);
+          return filtered[Math.floor(Math.random() * filtered.length)];
+        };
+
+        const t = pickRandom(tops, state.currentOutfit.topId);
+        const b = pickRandom(bottoms, state.currentOutfit.bottomId);
+        const s = pickRandom(shoes, state.currentOutfit.shoesId);
+
+        if (t) state.currentOutfit.topId = t.id;
+        if (b) state.currentOutfit.bottomId = b.id;
+        if (s) state.currentOutfit.shoesId = s.id;
+
+        const titles = ['تنسيق عصري متوازن', 'إطلالة ذكية من خزانتك', 'توليفة ألوان متناغمة', 'أناقة يومية متجددة'];
+        state.currentOutfit.title = titles[Math.floor(Math.random() * titles.length)];
+        state.currentOutfit.desc = `مزيج مقترح من ${t ? t.name : ''} مع ${b ? b.name : ''} ليناسب يومك.`;
+        state.currentOutfit.match = 'تناسق ' + (Math.floor(Math.random() * 5) + 94) + '%';
+
+        saveState();
+        renderStyler();
+        animateEl(document.getElementById('hero-lookbook'), 'animate-shuffle');
+        animateEl(document.getElementById('pieces-grid'), 'animate-shuffle');
+      });
+
+      // Save / Unsave Current Look
+      document.getElementById('save-look-btn').addEventListener('click', () => {
+        const cur = state.currentOutfit;
+        const existingIdx = state.savedLooks.findIndex(l => l.topId === cur.topId && l.bottomId === cur.bottomId && l.shoesId === cur.shoesId);
+        if (existingIdx !== -1) {
+          if (state.savedLooks.length > 1) {
+            state.savedLooks.splice(existingIdx, 1);
+            showToast('toast-msg', 'تمت إزالة الإطلالة من المفضلة');
+          } else {
+            showToast('toast-msg', 'يجب الاحتفاظ بإطلالة واحدة على الأقل');
+          }
+        } else {
+          state.savedLooks.unshift({
+            id: 'look_' + Date.now(),
+            occasion: state.currentOccasion,
+            title: cur.title,
+            desc: cur.desc,
+            heroImg: cur.heroImg,
+            topId: cur.topId,
+            bottomId: cur.bottomId,
+            shoesId: cur.shoesId
+          });
+          showToast('toast-msg', 'تم حفظ الإطلالة في مفضلتك وتقويمك ✓');
+        }
+        saveState();
+        renderStyler();
+        renderPlanner();
+      });
+
+      // 3. Wardrobe Rendering & Detail Sheet
+      let activeCat = 'all';
+      let selectedItemId = null;
+      const searchInput = document.getElementById('wardrobe-search');
+      const catNamesAr = { tops: 'علوي', bottoms: 'سفلي', shoes: 'أحذية وحقائب', accessories: 'إكسسوارات ومجوهرات' };
+
+      function renderWardrobe() {
+        const grid = document.getElementById('wardrobe-grid');
+        const emptyState = document.getElementById('wardrobe-empty');
+        const q = (searchInput.value || '').trim().toLowerCase();
+
+        const filtered = state.wardrobe.filter(item => {
+          const catMatch = activeCat === 'all' || item.cat === activeCat;
+          const textMatch = !q || item.name.toLowerCase().includes(q) || item.season.toLowerCase().includes(q);
+          return catMatch && textMatch;
+        });
+
+        document.getElementById('wardrobe-count').textContent = `${state.wardrobe.length} قطعة متاحة`;
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          filtered.forEach(item => {
+            const card = document.createElement('article');
+            card.className = 'garment-item bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col cursor-pointer hover:border-light-primary transition-colors shadow-2xs';
+            card.innerHTML = `
+              <div class="w-full h-36 bg-light-surface-container-low overflow-hidden relative">
+                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-light-on-surface line-clamp-1">${item.name}</h2>
+                <span class="font-label text-label-sm text-light-on-surface-variant">${catNamesAr[item.cat] || ''} • ${item.season}</span>
+              </div>
+            `;
+            card.addEventListener('click', () => openItemSheet(item.id));
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-chip').forEach(c => {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('bg-light-secondary', 'text-light-on-secondary', 'border-transparent');
+            c.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'border-light-outline-variant');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface', 'border-light-outline-variant');
+          btn.classList.add('bg-light-secondary', 'text-light-on-secondary', 'border-transparent');
+          activeCat = btn.getAttribute('data-cat');
+          renderWardrobe();
+        });
+      });
+
+      searchInput.addEventListener('input', renderWardrobe);
+
+      const sheet = document.getElementById('detail-sheet');
+      const sheetBackdrop = document.getElementById('detail-sheet-backdrop');
+
+      function openItemSheet(itemId) {
+        const item = state.wardrobe.find(x => x.id === itemId);
+        if (!item) return;
+        selectedItemId = item.id;
+        document.getElementById('sheet-title').textContent = item.name;
+        document.getElementById('sheet-img').src = item.img;
+        document.getElementById('sheet-cat-badge').textContent = catNamesAr[item.cat] || item.cat;
+        document.getElementById('sheet-season').textContent = 'الموسم: ' + item.season;
+        document.getElementById('sheet-wears').textContent = 'تم ارتداؤها ' + item.wears + ' مرات';
+        sheet.classList.remove('is-hidden');
+        sheetBackdrop.classList.remove('hidden');
+      }
+
+      function closeItemSheet() {
+        sheet.classList.add('is-hidden');
+        sheetBackdrop.classList.add('hidden');
+      }
+
+      document.getElementById('close-sheet').addEventListener('click', closeItemSheet);
+      sheetBackdrop.addEventListener('click', closeItemSheet);
+
+      document.getElementById('style-with-item-btn').addEventListener('click', () => {
+        const item = state.wardrobe.find(x => x.id === selectedItemId);
+        closeItemSheet();
+        if (item) {
+          item.wears = (item.wears || 0) + 1;
+          if (item.cat === 'tops') state.currentOutfit.topId = item.id;
+          else if (item.cat === 'bottoms') state.currentOutfit.bottomId = item.id;
+          else if (item.cat === 'shoes') state.currentOutfit.shoesId = item.id;
+          else if (item.cat === 'accessories' && !state.currentOutfit.activeAccIds.includes(item.id)) {
+            state.currentOutfit.activeAccIds.unshift(item.id);
+          }
+          state.currentOutfit.title = `إطلالة بـ ${item.name}`;
+          saveState();
+          renderStyler();
+          renderWardrobe();
+        }
+        switchView('styler');
+      });
+
+      document.getElementById('delete-item-btn').addEventListener('click', () => {
+        if (!selectedItemId) return;
+        if (state.wardrobe.length <= 3) {
+          alert('يجب أن تحتوي خزانتك على 3 قطع على الأقل.');
+          return;
+        }
+        state.wardrobe = state.wardrobe.filter(x => x.id !== selectedItemId);
+        closeItemSheet();
+        saveState();
+        renderWardrobe();
+        renderStyler();
+        renderPlanner();
+      });
+
+      // 4. Weekly Planner Logic
+      let currentDay = 'sat';
+
+      function getLookById(lookId) {
+        return state.savedLooks.find(l => l.id === lookId) || state.savedLooks[0];
+      }
+
+      function renderPlanner() {
+        // Render Days Pills
+        const daysStrip = document.getElementById('days-strip');
+        daysStrip.innerHTML = '';
+        DAYS_META.forEach(d => {
+          const active = d.key === currentDay;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = `day-pill flex flex-col items-center gap-1 py-2 px-1 rounded-md transition-colors ${active ? 'bg-light-primary text-light-on-primary shadow-xs' : 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'}`;
+          btn.innerHTML = `
+            <span class="font-label text-label-sm">${d.short}</span>
+            <span class="font-label text-[11px] tabular-nums opacity-90">${d.temp}</span>
+          `;
+          btn.addEventListener('click', () => {
+            currentDay = d.key;
+            renderPlanner();
+            animateEl(document.getElementById('day-outfit-card'), 'animate-shuffle');
+          });
+          daysStrip.appendChild(btn);
+        });
+
+        // Render Selected Day Card
+        const dayMeta = DAYS_META.find(d => d.key === currentDay) || DAYS_META[0];
+        const look = getLookById(state.schedule[currentDay]);
+        const tItem = getItemById(look.topId, 'tops');
+        const bItem = getItemById(look.bottomId, 'bottoms');
+        const sItem = getItemById(look.shoesId, 'shoes');
+
+        document.getElementById('day-hero-img').src = look.heroImg;
+        document.getElementById('day-occasion-badge').textContent = OCCASION_PRESETS[look.occasion]?.label || 'إطلالة منسّقة';
+        document.getElementById('day-title').textContent = `${dayMeta.full} — ${look.title}`;
+        document.getElementById('day-desc').textContent = `مناسبة لطقس ${dayMeta.temp} • ${look.desc}`;
+        document.getElementById('day-p1').src = tItem.img;
+        document.getElementById('day-p1-name').textContent = tItem.name;
+        document.getElementById('day-p2').src = bItem.img;
+        document.getElementById('day-p2-name').textContent = bItem.name;
+        document.getElementById('day-p3').src = sItem.img;
+        document.getElementById('day-p3-name').textContent = sItem.name;
+
+        // Render Saved Looks Grid
+        document.getElementById('saved-looks-header').textContent = `الإطلالات المحفوظة (${state.savedLooks.length})`;
+        const savedGrid = document.getElementById('saved-looks-grid');
+        savedGrid.innerHTML = '';
+        state.savedLooks.forEach(sl => {
+          const card = document.createElement('article');
+          card.className = 'bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between shadow-2xs';
+          card.innerHTML = `
+            <div class="w-full h-28 bg-light-surface-container-low overflow-hidden relative">
+              <img src="${sl.heroImg}" alt="${sl.title}" class="w-full h-full object-cover">
+            </div>
+            <div class="p-gutter-sm flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface line-clamp-1">${sl.title}</h3>
+              <button type="button" class="w-full py-1.5 px-2 rounded-sm bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-sm active:scale-95 transition-all">جدولة ليوم ${dayMeta.full}</button>
+            </div>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            state.schedule[currentDay] = sl.id;
+            saveState();
+            renderPlanner();
+            animateEl(document.getElementById('day-outfit-card'), 'animate-shuffle');
+            showToast('schedule-toast', `تمت الجدولة ليوم ${dayMeta.full} ✓`);
+          });
+          savedGrid.appendChild(card);
+        });
+      }
+
+      document.getElementById('auto-fill-day-btn').addEventListener('click', () => {
+        if (state.savedLooks.length > 1) {
+          const curIdx = state.savedLooks.findIndex(l => l.id === state.schedule[currentDay]);
+          const nextLook = state.savedLooks[(curIdx + 1) % state.savedLooks.length];
+          state.schedule[currentDay] = nextLook.id;
+        }
+        saveState();
+        renderPlanner();
+        animateEl(document.getElementById('day-outfit-card'), 'animate-shuffle');
+      });
+
+      document.getElementById('edit-day-in-styler-btn').addEventListener('click', () => {
+        const look = getLookById(state.schedule[currentDay]);
+        state.currentOutfit = Object.assign({}, state.currentOutfit, {
+          title: look.title,
+          desc: look.desc,
+          heroImg: look.heroImg,
+          topId: look.topId,
+          bottomId: look.bottomId,
+          shoesId: look.shoesId
+        });
+        saveState();
+        renderStyler();
+        switchView('styler');
+      });
+
+      // 5. Add New Item with Automatic Canvas Image Compression
+      let pickedCat = 'tops';
+      const previewImg = document.getElementById('preview-img');
+      previewImg.src = DEFAULT_IMAGES.whiteSneakers;
+
+      const galleryInput = document.getElementById('gallery-file-input');
+      const cameraInput = document.getElementById('camera-file-input');
+
+      document.getElementById('open-gallery-btn').addEventListener('click', () => galleryInput.click());
+      document.getElementById('open-camera-btn').addEventListener('click', () => cameraInput.click());
+
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const MAX_SIZE = 600;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > MAX_SIZE) {
+              h = Math.round((h * MAX_SIZE) / w);
+              w = MAX_SIZE;
+            } else if (h > MAX_SIZE) {
+              w = Math.round((w * MAX_SIZE) / h);
+              h = MAX_SIZE;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function handlePickedFile(inputEl) {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file) return;
+        compressImageFile(file, (compressedDataUrl) => {
+          previewImg.src = compressedDataUrl;
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+          const nameInput = document.getElementById('item-name-input');
+          if (cleanName && !nameInput.value) {
+            nameInput.value = cleanName;
+          }
+          document.getElementById('ai-analyze-btn').click();
+        });
+      }
+
+      galleryInput.addEventListener('change', () => handlePickedFile(galleryInput));
+      cameraInput.addEventListener('change', () => handlePickedFile(cameraInput));
+
+      document.getElementById('ai-analyze-btn').addEventListener('click', () => {
+        const overlay = document.getElementById('scan-overlay');
+        const label = document.getElementById('ai-analyze-label');
+        overlay.classList.remove('hidden');
+        label.textContent = 'جاري تحليل القماش واللون...';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          label.textContent = 'تم التعرف على القطعة بنجاح ✓';
+          const nameInput = document.getElementById('item-name-input');
+          if (!nameInput.value.trim()) {
+            nameInput.value = 'قطعة عصرية جديدة';
+          }
+        }, 1000);
+      });
+
+      document.querySelectorAll('.pick-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pickedCat = btn.getAttribute('data-cat-pick');
+          document.querySelectorAll('.pick-cat').forEach(c => {
+            c.classList.remove('bg-light-secondary', 'text-light-on-secondary', 'border-transparent');
+            c.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+          });
+          btn.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+          btn.classList.add('bg-light-secondary', 'text-light-on-secondary');
+        });
+      });
+
+      document.getElementById('add-item-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('item-name-input');
+        const seasonInput = document.getElementById('item-season-input');
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameInput.focus();
+          return;
+        }
+        const newItem = {
+          id: 'w_' + Date.now(),
+          cat: pickedCat,
+          name: name,
+          season: seasonInput.value || 'كل المواسم',
+          wears: 0,
+          img: previewImg.src
+        };
+        state.wardrobe.unshift(newItem);
+        saveState();
+
+        // Reset form
+        nameInput.value = '';
+        document.getElementById('ai-analyze-label').textContent = 'تحليل القطعة بالذكاء الاصطناعي';
+        renderWardrobe();
+        renderStyler();
+        switchView('wardrobe');
+      });
+
+      // Initial Boot
+      renderWeather();
+      renderStyler();
+      renderWardrobe();
+      renderPlanner();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW:', err));
+      });
+    }
+    window.addEventListener('load', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (['styler', 'wardrobe', 'planner', 'add'].includes(hash)) {
+        const targetTab = document.querySelector(`.nav-tab[data-go-view="${hash}"]`);
+        if (targetTab) targetTab.click();
+      }
+    });
+  </script>
+</body>
+</html>

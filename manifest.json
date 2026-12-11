@@ -1,0 +1,48 @@
+{
+  "name": "خزانتي — منسّق الملابس الذكي",
+  "short_name": "خزانتي",
+  "description": "منسّقك الشخصي لتنظيم خزانة ملابسك واقتراح إطلالات يومية ذكية وجدولة الأسبوع.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCF9F4",
+  "theme_color": "#9D3D26",
+  "categories": ["lifestyle", "shopping", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "نسّق إطلالة اليوم",
+      "short_name": "المنسّق",
+      "url": "./index.html#styler",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "إضافة قطعة جديدة",
+      "short_name": "إضافة",
+      "url": "./index.html#add",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}
