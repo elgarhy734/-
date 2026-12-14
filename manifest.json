@@ -1,4 +1,6 @@
+
 {
+  "id": "/",
   "name": "خزانتي — منسّق الملابس الذكي",
   "short_name": "خزانتي",
   "description": "منسّقك الشخصي لتنظيم خزانة ملابسك واقتراح إطلالات يومية ذكية وجدولة الأسبوع.",
@@ -10,7 +12,11 @@
   "orientation": "portrait",
   "background_color": "#FCF9F4",
   "theme_color": "#9D3D26",
-  "categories": ["lifestyle", "shopping", "utilities"],
+  "categories": [
+    "lifestyle",
+    "shopping",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icons/icon-192x192.png",
@@ -36,13 +42,23 @@
       "name": "نسّق إطلالة اليوم",
       "short_name": "المنسّق",
       "url": "./index.html#styler",
-      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "إضافة قطعة جديدة",
       "short_name": "إضافة",
       "url": "./index.html#add",
-      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
