@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.khizanati.app",
+  "appName": "خزانتي",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
